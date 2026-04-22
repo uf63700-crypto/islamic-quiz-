@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Islamic Quiz App</title>
+  <style>
+    body { font-family: Arial; text-align: center; background: #f4f4f4; }
+    .quiz-box { background: white; padding: 20px; margin: 50px auto; width: 400px; border-radius: 10px; }
+    button { margin: 5px; padding: 10px; width: 100%; }
+  </style>
+</head>
+<body>
+
+<div class="quiz-box">
+  <h2 id="question">Question</h2>
+  <div id="answers"></div>
+  <p id="score"></p>
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
+const quizData = [
+  {q: "How many pillars of Islam are there?", a: ["3","4","5","6"], c: 2},
+  {q: "Holy book of Islam?", a: ["Bible","Quran","Torah","Vedas"], c: 1},
+  {q: "Who is the last Prophet?", a: ["Isa","Musa","Muhammad (PBUH)","Ibrahim"], c: 2},
+  {q: "How many daily prayers?", a: ["3","4","5","6"], c: 2},
+  {q: "Fasting month?", a: ["Shaban","Ramadan","Muharram","Rajab"], c: 1},
+
+  // ---- Add more questions ----
+];
+
+// Auto-generate up to 80 questions
+while (quizData.length < 80) {
+  quizData.push({
+    q: "Sample Islamic Question " + (quizData.length + 1),
+    a: ["Option A","Option B","Option C","Option D"],
+    c: Math.floor(Math.random() * 4)
+  });
+}
+
+let current = 0;
+let score = 0;
+
+function loadQuestion() {
+  const q = quizData[current];
+  document.getElementById("question").innerText = q.q;
+
+  const answersDiv = document.getElementById("answers");
+  answersDiv.innerHTML = "";
+
+  q.a.forEach((option, index) => {
+    const btn = document.createElement("button");
+    btn.innerText = option;
+    btn.onclick = () => checkAnswer(index);
+    answersDiv.appendChild(btn);
+  });
+}
+
+function checkAnswer(selected) {
+  if (selected === quizData[current].c) {
+    score++;
+  }
+
+  current++;
+
+  if (current < quizData.length) {
+    loadQuestion();
+  } else {
+    document.getElementById("question").innerText = "Quiz Finished!";
+    document.getElementById("answers").innerHTML = "";
+    document.getElementById("score").innerText =
+      "Your Score: " + score + " / " + quizData.length;
+  }
+}
+
+loadQuestion();
+const levels = {
+  easy: [
+    {q: "How many pillars of Islam?", a: ["3","4","5","6"], c: 2},
+    {q: "Holy book of Islam?", a: ["Bible","Quran","Torah","Vedas"], c: 1},
+  ],
+  medium: [
+    {q: "In which cave did Prophet Muhammad receive first revelation?", a: ["Hira","Thawr","Uhud","Safaa"], c: 0},
+    {q: "How many Surahs in Quran?", a: ["112","113","114","115"], c: 2},
+  ],
+  hard: [
+    {q: "Battle known as 'Furqan'?", a: ["Uhud","Badr","Khandaq","Hunayn"], c: 1},
+    {q: "First Caliph of Islam?", a: ["Umar","Ali","Abu Bakr","عثمان"], c: 2},
+  ]
+};
+
+let currentLevel = "easy";
+let current = 0;
+let score = 0;
+let timer;
+let timeLeft = 10;
+
+function startLevel(level) {
+  currentLevel = level;
+  current = 0;
+  score = 0;
+  loadQuestion();
+}
+
+function loadQuestion() {
+  clearInterval(timer);
+  timeLeft = 10;
+  document.getElementById("timer").innerText = "Time: " + timeLeft;
+
+  const q = levels[currentLevel][current];
+  document.getElementById("question").innerText = q.q;
+
+  const answersDiv = document.getElementById("answers");
+  answersDiv.innerHTML = "";
+
+  q.a.forEach((option, index) => {
+    const btn = document.createElement("button");
+    btn.innerText = option;
+    btn.onclick = () => checkAnswer(index);
+    answersDiv.appendChild(btn);
+  });
+
+  timer = setInterval(() => {
+    timeLeft--;
+    document.getElementById("timer").innerText = "Time: " + timeLeft;
+
+    if (timeLeft === 0) {
+      clearInterval(timer);
+      nextQuestion();
+    }
+  }, 1000);
+}
+
+function checkAnswer(selected) {
+  if (selected === levels[currentLevel][current].c) {
+    score++;
+  }
+  nextQuestion();
+}
+
+function nextQuestion() {
+  current++;
+
+  if (current < levels[currentLevel].length) {
+    loadQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  clearInterval(timer);
+  document.getElementById("question").innerText =
+    "Level Completed! Score: " + score + "/" + levels[currentLevel].length;
+
+  document.getElementById("answers").innerHTML = `
+    <button onclick="nextLevel()">Next Level</button>
+  `;
+}
+
+function nextLevel() {
+  if (currentLevel === "easy") startLevel("medium");
+  else if (currentLevel === "medium") startLevel("hard");
+  else {
+    document.getElementById("question").innerText = "🏆 Quiz Finished!";
+    document.getElementById("answers").innerHTML = "";
+  }
+}
+<div class="quiz-box">
+  <h2 id="question">Choose Level</h2>
+
+  <div id="answers">
+    <button onclick="startLevel('easy')">Easy</button>
+    <button onclick="startLevel('medium')">Medium</button>
+    <button onclick="startLevel('hard')">Hard</button>
+  </div>
+
+  <p id="timer"></p>
+  <p id="score"></p>
+</div>
+const easyQuestions = [
+{q:"How many pillars of Islam are there?", a:["3","4","5","6"], c:2},
+{q:"What is the holy book of Islam?", a:["Bible","Quran","Torah","Vedas"], c:1},
+{q:"Who is the last Prophet?", a:["Isa (AS)","Musa (AS)","Muhammad (PBUH)","Ibrahim (AS)"], c:2},
+{q:"How many daily prayers are there?", a:["3","4","5","6"], c:2},
+{q:"What is the fasting month called?", a:["Shaban","Ramadan","Muharram","Rajab"], c:1},
+{q:"Where do Muslims go for Hajj?", a:["Madinah","Jerusalem","Makkah","Taif"], c:2},
+{q:"What is the direction of prayer called?", a:["Qibla","Salah","Zakat","Hajj"], c:0},
+{q:"Who was the first Caliph?", a:["Ali","Umar","Abu Bakr","Uthman"], c:2},
+{q:"What is the night of power?", a:["Laylatul Qadr","Laylatul Baraat","Eid Night","Ashura"], c:0},
+{q:"How many Surahs in the Quran?", a:["112","113","114","115"], c:2},
+{q:"Which angel brought revelation?", a:["Mikail","Israfil","Jibreel","Malik"], c:2},
+{q:"What is charity called?", a:["Hajj","Zakat","Sawm","Iman"], c:1},
+{q:"How many Rakats in Fajr?", a:["2","3","4","5"], c:0},
+{q:"What is Eid after Ramadan?", a:["Eid ul Adha","Eid ul Fitr","Ashura","Milad"], c:1},
+{q:"Who built the Kaaba with Ibrahim (AS)?", a:["Ismail (AS)","Ishaq (AS)","Musa (AS)","Harun (AS)"], c:0},
+{q:"What is the first month of Islamic calendar?", a:["Ramadan","Muharram","Safar","Rajab"], c:1},
+{q:"How many angels are there?", a:["10","100","Unknown","1000"], c:2},
+{q:"What is the Islamic greeting?", a:["Hello","Salam","Hi","Bye"], c:1},
+{q:"Which city is Prophet buried in?", a:["Makkah","Madinah","Jerusalem","Taif"], c:1},
+{q:"What is fasting called?", a:["Zakat","Sawm","Hajj","Salah"], c:1},
+{q:"What is Friday prayer called?", a:["Jummah","Eid","Tahajjud","Witr"], c:0},
+{q:"Who was the Prophet’s wife?", a:["Aisha (RA)","Maryam (AS)","Asiya","Hajar"], c:0},
+{q:"What is the call to prayer?", a:["Iqamah","Adhan","Dua","Tasbeeh"], c:1},
+{q:"How many Rakats in Maghrib?", a:["2","3","4","5"], c:1},
+{q:"Which animal is sacrificed in Eid ul Adha?", a:["Cow/Goat","Horse","Chicken","Camel only"], c:0}
+];
+const mediumQuestions = [
+{q:"In which cave did first revelation occur?", a:["Hira","Thawr","Uhud","Safa"], c:0},
+{q:"What is the longest Surah?", a:["Baqarah","Yaseen","Ikhlas","Fatiha"], c:0},
+{q:"What is the shortest Surah?", a:["Kawthar","Ikhlas","Falaq","Nas"], c:0},
+{q:"Battle of Badr year?", a:["2 AH","3 AH","1 AH","5 AH"], c:0},
+{q:"How many Prophets are mentioned in Quran?", a:["25","20","15","30"], c:0},
+{q:"Who was known as Al-Amin?", a:["Umar","Ali","Muhammad (PBUH)","Abu Bakr"], c:2},
+{q:"What is Hijrah?", a:["Migration","Prayer","War","Book"], c:0},
+{q:"Where is Masjid Al-Aqsa?", a:["Makkah","Madinah","Jerusalem","Egypt"], c:2},
+{q:"Which Surah is recited in every prayer?", a:["Fatiha","Ikhlas","Baqarah","Nas"], c:0},
+{q:"Who was first woman to accept Islam?", a:["Aisha","Fatima","Khadijah","Hafsa"], c:2},
+{q:"What is the Arabic word for God?", a:["Ilah","Allah","Rabb","Malik"], c:1},
+{q:"What is Wudu?", a:["Bath","Ablution","Prayer","Charity"], c:1},
+{q:"What is Ghusl?", a:["Dry wash","Full bath","Prayer","Dua"], c:1},
+{q:"What is Mi'raj?", a:["Night journey","Battle","Migration","Book"], c:0},
+{q:"How many Makki Surahs?", a:["86","28","50","70"], c:0},
+{q:"How many Madani Surahs?", a:["28","30","40","20"], c:0},
+{q:"What is Sunnah?", a:["Obligation","Optional","Prophet’s practice","Book"], c:2},
+{q:"Who compiled Quran into one book?", a:["Umar","Ali","Abu Bakr","Uthman"], c:2},
+{q:"What is the second pillar?", a:["Zakat","Salah","Hajj","Sawm"], c:1},
+{q:"What is Ashura?", a:["10th Muharram","1st Ramadan","Eid","Friday"], c:0},
+{q:"Who was the first martyr in Islam?", a:["Bilal","Sumayyah","Hamza","Ali"], c:1},
+{q:"What is Jannah?", a:["Hell","Paradise","Earth","Sky"], c:1},
+{q:"What is Jahannam?", a:["Paradise","Hell","Earth","Sea"], c:1},
+{q:"Who is Angel of death?", a:["Jibreel","Mikail","Israfil","Izrail"], c:3},
+{q:"Which Prophet swallowed by fish?", a:["Yunus","Musa","Isa","Ibrahim"], c:0},
+{q:"Who parted the sea?", a:["Musa","Isa","Ibrahim","Yusuf"], c:0},
+{q:"What is the name of Prophet’s mosque?", a:["Masjid Nabawi","Kaaba","Aqsa","Quba"], c:0},
+{q:"First mosque built?", a:["Quba","Nabawi","Aqsa","Haram"], c:0},
+{q:"What is Halal?", a:["Forbidden","Allowed","Doubtful","Unknown"], c:1},
+{q:"What is Haram?", a:["Allowed","Forbidden","Optional","Good"], c:1}
+];
+const hardQuestions = [
+{q:"Battle called Furqan?", a:["Badr","Uhud","Khandaq","Hunayn"], c:0},
+{q:"Who was known as Sword of Allah?", a:["Ali","Umar","Khalid bin Walid","Hamza"], c:2},
+{q:"Which Surah has Bismillah twice?", a:["Naml","Baqarah","Fatiha","Tawbah"], c:0},
+{q:"Which Surah has no Bismillah?", a:["Tawbah","Ikhlas","Nas","Falaq"], c:0},
+{q:"First revealed Surah?", a:["Alaq","Fatiha","Baqarah","Ikhlas"], c:0},
+{q:"Last revealed Surah?", a:["Nasr","Falaq","Ikhlas","Tawbah"], c:0},
+{q:"Who was first muezzin?", a:["Bilal","Ali","Umar","Abu Bakr"], c:0},
+{q:"How many verses in Quran approx?", a:["6236","6000","6500","7000"], c:0},
+{q:"What is Isra?", a:["Night journey","War","Migration","Prayer"], c:0},
+{q:"What is Aqeedah?", a:["Belief","Prayer","Charity","Fasting"], c:0},
+{q:"What is Shirk?", a:["Belief","Associating partners","Prayer","Charity"], c:1},
+{q:"Who wrote revelation?", a:["Zaid bin Thabit","Ali","Umar","Bilal"], c:0},
+{q:"Which Prophet had dream interpretation gift?", a:["Yusuf","Musa","Isa","Nuh"], c:0},
+{q:"Who built Ark?", a:["Nuh","Ibrahim","Musa","Yunus"], c:0},
+{q:"Who was thrown into fire?", a:["Ibrahim","Musa","Isa","Yusuf"], c:0},
+{q:"What is Barzakh?", a:["Life after death","World","Sky","Hell"], c:0},
+{q:"What is Qiyamah?", a:["Day of Judgment","Prayer","Fast","Charity"], c:0},
+{q:"What is Hadith?", a:["Quran","Prophet sayings","Book","Law"], c:1},
+{q:"Who is Dajjal?", a:["Angel","False messiah","Prophet","King"], c:1},
+{q:"Who will blow trumpet?", a:["Israfil","Jibreel","Mikail","Izrail"], c:0},
+{q:"What is Sirat bridge?", a:["Bridge over Hell","River","Mountain","Sky"], c:0},
+{q:"Who will return before Qiyamah?", a:["Isa","Musa","Ibrahim","Nuh"], c:0},
+{q:"What is Tawheed?", a:["Oneness of Allah","Prayer","Charity","Fasting"], c:0},
+{q:"Who was last Caliph of Rashidun?", a:["Ali","Umar","Uthman","Abu Bakr"], c:0},
+{q:"Which battle had trench?", a:["Khandaq","Badr","Uhud","Hunayn"], c:0}
+];
+const levels = {
+  easy: easyQuestions,
+  medium: mediumQuestions,
+  hard: hardQuestions
+};
+const quizData = [
+{
+  q_en: "How many pillars of Islam are there?",
+  q_ur: "اسلام کے کتنے ارکان ہیں؟",
+  a_en: ["3","4","5","6"],
+  a_ur: ["3","4","5","6"],
+  c: 2
+},
+{
+  q_en: "What is the holy book of Islam?",
+  q_ur: "اسلام کی مقدس کتاب کون سی ہے؟",
+  a_en: ["Bible","Quran","Torah","Vedas"],
+  a_ur: ["بائبل","قرآن","تورات","وید"],
+  c: 1
+}
+];
+<button onclick="toggleLanguage()">🌐 Switch Language</button>
+let currentLang = "en"; // default language
+let current = 0;
+let score = 0;
+
+function toggleLanguage() {
+  currentLang = currentLang === "en" ? "ur" : "en";
+  loadQuestion();
+}
+
+function loadQuestion() {
+  const q = quizData[current];
+
+  const questionText = currentLang === "en" ? q.q_en : q.q_ur;
+  const answers = currentLang === "en" ? q.a_en : q.a_ur;
+
+  document.getElementById("question").innerText = questionText;
+
+  const answersDiv = document.getElementById("answers");
+  answersDiv.innerHTML = "";
+
+  answers.forEach((option, index) => {
+    const btn = document.createElement("button");
+    btn.innerText = option;
+    btn.onclick = () => checkAnswer(index);
+    answersDiv.appendChild(btn);
+  });
+}
+
+function checkAnswer(selected) {
+  if (selected === quizData[current].c) {
+    score++;
+  }
+
+  current++;
+
+  if (current < quizData.length) {
+    loadQuestion();
+  } else {
+    document.getElementById("question").innerText =
+      currentLang === "en" ? "Quiz Finished!" : "کوئز مکمل ہو گیا!";
+      
+    document.getElementById("answers").innerHTML = "";
+  }
+}
+
+loadQuestion();
+document.querySelector("button").innerText =
+  currentLang === "en" ? "اردو" : "English";
+localStorage.setItem("lang", currentLang);
